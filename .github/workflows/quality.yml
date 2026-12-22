@@ -34,7 +34,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Generate disposable lab keys
-        run: bash scripts/setup-lab-keys.sh
+        run: |
+          bash scripts/setup-lab-keys.sh
+          # The Puppet Server process must read the encrypted training data.
+          chmod 644 data/secrets.eyaml
       - name: Start lab
         env:
           COMPOSE_PROJECT_NAME: fleet-ci-${{ github.run_id }}-${{ github.run_attempt }}
