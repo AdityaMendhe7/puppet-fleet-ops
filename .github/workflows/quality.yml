@@ -1,0 +1,50 @@
+name: Puppet quality
+
+on:
+  pull_request:
+    branches: [development, production]
+  push:
+    branches: [development, production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Fetch pinned test provider
+        run: bash scripts/setup-test-modules.sh
+      - name: Build quality image
+        run: docker build -f lab/quality/Dockerfile -t puppet-fleet-ops-quality:ci .
+      - name: Validate and test
+        run: docker run --rm -v "$PWD:/repo" puppet-fleet-ops-quality:ci
+
+  convergence:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Generate disposable lab keys
+        run: bash scripts/setup-lab-keys.sh
+      - name: Start lab
+        env:
+          COMPOSE_PROJECT_NAME: fleet-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker compose up -d --build
+      - name: Sign lab requests and verify convergence
+        env:
+          COMPOSE_PROJECT_NAME: fleet-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: bash scripts/ci-lab.sh
+      - name: Stop disposable lab
+        if: always()
+        env:
+          COMPOSE_PROJECT_NAME: fleet-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker compose down --volumes --remove-orphans
