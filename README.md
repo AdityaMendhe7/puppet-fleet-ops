@@ -316,3 +316,42 @@ r10k -c /etc/puppetlabs/r10k/r10k.yaml deploy environment -p
 ```
 
 The lab mounts the checkout directly. Phase 1 verified r10k deployment from a local Git remote in a disposable container. The normal lab does not install Forge modules. The Darwin compilation test loads the pinned Homebrew provider separately.
+
+## Phase 7 operations and project reference
+
+The [operations guide](docs/operations.md) covers unsigned certificates, missing Hiera data, dependency cycles, configuration drift and report inspection. The [verification record](docs/verification.md) contains observed local results and remaining limitations.
+
+### Puppet concepts in this repository
+
+| Concept | Location |
+| --- | --- |
+| Control repository and environments | `environment.conf`, `Puppetfile`, `r10k.yaml.example` |
+| Classification and trusted extensions | `manifests/site.pp`, `lab/*/csr_attributes.yaml` |
+| Roles and profiles | `site-modules/role/`, `site-modules/profile/` |
+| Hiera hierarchy and module defaults | `hiera.yaml`, `data/`, `site-modules/profile/data/` |
+| Encrypted data | `scripts/setup-lab-keys.sh`, `examples/secrets.eyaml.example` |
+| Custom facts and function | `site-modules/fleet/lib/facter/`, `site-modules/fleet/functions/` |
+| Defined types and type aliases | `site-modules/fleet/manifests/`, `site-modules/fleet/types/` |
+| EPP templates | `site-modules/fleet/templates/` |
+| Ordering, refresh and collectors | `site-modules/profile/manifests/`, `manifests/site.pp`, `tests/config_relationships.pp` |
+| macOS Homebrew and launchd | `site-modules/profile/manifests/macos_base.pp`, `mac_build_agent.pp` |
+| Unit and catalog tests | `tests/`, `spec/`, `scripts/quality.sh` |
+| Convergence and failure drills | `scripts/verify-lab.sh`, `scripts/verify-drills.sh` |
+| CI and promotion | `.github/workflows/quality.yml`, `.githooks/pre-commit` |
+
+### Final verification
+
+With the lab running and its certificates signed, run
+
+```bash
+bash scripts/verify-lab.sh
+bash scripts/verify-drills.sh
+bash scripts/verify-language.sh
+bash scripts/verify-macos.sh
+```
+
+The drill script should report an unsigned request, missing lookup and cycle failures, and drift repair with exit codes 2 and 0. It changes a marker only inside the disposable Debian container. See the verification record for observed results.
+
+### Production considerations
+
+Use protected branches and reviewed promotions. Deploy with r10k or Puppet Enterprise Code Manager and verify the environment revision. For a larger fleet, evaluate Puppet Enterprise or OpenVox support, PuppetDB for inventory and reports, multiple compile servers behind a load balancer, and managed certificate and secret lifecycles. Integrate macOS enrollment and configuration profiles with MDM. Test native macOS and full Linux package/service enforcement on dedicated hosts before production rollout. Add report retention, alerting and recovery procedures.
