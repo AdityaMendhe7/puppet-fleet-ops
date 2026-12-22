@@ -8,14 +8,10 @@ services:
     ports:
       - "127.0.0.1:8140:8140"
     volumes:
-      - ./.lab-secrets:/lab/eyaml:ro
+      - ../.puppet-fleet-ops-lab-secrets:/lab/eyaml:ro
       - ./lab/server/start.sh:/lab/start.sh:ro
       - ./lab/server/puppet.conf:/etc/puppetlabs/puppet/puppet.conf:ro
-      - ./environment.conf:/etc/puppetlabs/code/environments/production/environment.conf:ro
-      - ./hiera.yaml:/etc/puppetlabs/code/environments/production/hiera.yaml:ro
-      - ./manifests:/etc/puppetlabs/code/environments/production/manifests:ro
-      - ./data:/etc/puppetlabs/code/environments/production/data:ro
-      - ./site-modules:/etc/puppetlabs/code/environments/production/site-modules:ro
+      - .:/etc/puppetlabs/code/environments/production:ro
       - puppet-ca:/etc/puppetlabs/puppetserver/ca
       - puppet-ssl:/etc/puppetlabs/puppet/ssl
   agent-debian:

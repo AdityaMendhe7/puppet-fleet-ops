@@ -14,7 +14,7 @@ flowchart LR
   Server -->|Catalogs over TLS| Rocky
 ```
 
-The Compose lab bind-mounts the checkout's control-repo files into the production environment. It uses a fresh lab CA under the Compose project name `puppet-fleet-ops-phase2`. The server does not mount the Git directory or the local key directory inside the environment.
+The Compose lab bind-mounts the checkout's control-repo files into the production environment. It uses a fresh lab CA under the Compose project name `puppet-fleet-ops-phase2`. The checkout is mounted read-only as a single directory so Git changes do not leave stale individual bind mounts. The encryption keys live outside the checkout and are mounted separately.
 
 ## Repository layout
 
@@ -53,7 +53,7 @@ docker compose up -d
 docker compose logs --tail=60 puppet
 ```
 
-The setup script refuses to overwrite existing keys. It creates ignored `.lab-secrets/` and `data/secrets.eyaml`. The server copies the keys into its protected configuration directory at startup. The committed encrypted example is illustrative and requires its matching key, which is excluded from Git. Newly generated keys cannot decrypt it. The local training value is not a real credential.
+The setup script refuses to overwrite existing keys. It creates a sibling `.puppet-fleet-ops-lab-secrets/` directory and ignored `data/secrets.eyaml`. The server copies the keys into its protected configuration directory at startup. The committed encrypted example is illustrative and requires its matching key, which is excluded from Git. Newly generated keys cannot decrypt it. The local training value is not a real credential.
 
 For real deployments, provision keys through a secret manager with restricted access and backups. Never commit private keys. `Sensitive` redacts routine output and does not by itself encrypt values in catalogs or protect every log.
 
