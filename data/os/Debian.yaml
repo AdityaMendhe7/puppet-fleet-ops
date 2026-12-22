@@ -1,2 +1,7 @@
 ---
-fleet_bootstrap::message: "Managed by puppet-fleet-ops on Debian family"
+profile::ssh_hardening::service_name: ssh
+profile::time_sync::service_name: chrony
+profile::firewall::config_path: /etc/nftables.conf
+profile::monitoring::package_name: prometheus-node-exporter
+profile::monitoring::service_name: prometheus-node-exporter
+profile::time_sync::config_path: /etc/chrony/chrony.conf

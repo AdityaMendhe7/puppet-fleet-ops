@@ -1,0 +1,2 @@
+---
+profile::logrotate::retention: 14

@@ -1,2 +1,3 @@
 ---
-fleet_bootstrap::message: "Managed by puppet-fleet-ops"
+fleet::role: linux_base
+profile::logrotate::retention: 7

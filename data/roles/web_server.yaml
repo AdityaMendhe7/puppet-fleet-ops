@@ -1,2 +1,6 @@
 ---
-fleet_bootstrap::message: "Managed by puppet-fleet-ops for web servers"
+profile::nginx::server_name: 'web.fleet.example'
+profile::firewall::tcp_ports:
+  - 22
+  - 80
+profile::logrotate::retention: 10

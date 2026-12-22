@@ -1,0 +1,4 @@
+---
+fleet::role: linux_base
+profile::base::manage_packages: false
+profile::base::manage_services: false

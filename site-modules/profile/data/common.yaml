@@ -1,0 +1,15 @@
+---
+profile::base::manage_packages: true
+profile::base::manage_services: true
+profile::base::packages: []
+profile::ssh_hardening::permit_root_login: 'no'
+profile::ssh_hardening::password_authentication: 'no'
+profile::users::accounts: {}
+profile::sudo::rules: {}
+profile::time_sync::servers:
+  - time.cloudflare.com
+profile::firewall::tcp_ports:
+  - 22
+profile::logrotate::retention: 7
+profile::nginx::listen_port: 80
+profile::nginx::server_name: '_'

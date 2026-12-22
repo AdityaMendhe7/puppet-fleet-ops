@@ -1,5 +1,13 @@
-# Phase 1 establishes a minimal catalog for the Linux lab.
-# Role classification is introduced in Phase 2.
+# Classify each node once using the fleet inventory in Hiera.
 node default {
-  include fleet_bootstrap
+  $signed_role = $trusted['extensions']['pp_role']
+  $fleet_role = if $signed_role {
+    $signed_role
+  } else {
+    lookup('fleet::role', String[1])
+  }
+  unless $fleet_role in ['linux_base', 'web_server', 'mac_build_agent'] {
+    fail("Unsupported fleet role: ${fleet_role}")
+  }
+  include "role::${fleet_role}"
 }

@@ -1,2 +1,7 @@
 ---
-fleet_bootstrap::message: "Managed by puppet-fleet-ops on RedHat family"
+profile::ssh_hardening::service_name: sshd
+profile::time_sync::service_name: chronyd
+profile::firewall::config_path: /etc/sysconfig/nftables.conf
+profile::monitoring::package_name: node_exporter
+profile::monitoring::service_name: node_exporter
+profile::time_sync::config_path: /etc/chrony.conf
