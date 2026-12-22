@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+git diff --cached --check
+while IFS= read -r -d '' file; do
+  case "$file" in
+    *.rb|Gemfile|Puppetfile)
+      echo "Checking Ruby syntax: $file"
+      git show ":$file" | ruby -c
+      ;;
+    *.sh|.githooks/pre-commit)
+      echo "Checking shell syntax: $file"
+      git show ":$file" | bash -n
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)

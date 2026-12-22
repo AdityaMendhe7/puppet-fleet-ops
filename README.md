@@ -250,6 +250,61 @@ Save the quality output and the second agent-run summaries as portfolio evidence
 
 On 2026-12-22, the Docker quality image built successfully, the quality command passed, and all three lab verification scripts passed. Native macOS application and Linux package and service enforcement still require target-host testing.
 
+## Phase 6 CI and code management
+
+GitHub Actions runs the **Puppet quality** workflow on pushes and pull requests targeting `development` and `production`. The quality job builds the Ruby quality image and runs the Phase 5 gate. The convergence job starts a disposable Puppet Server and two agents, signs the checked-in lab role requests, and requires a zero-change second run on each agent. Both jobs use read-only repository permissions and a pinned checkout action. The lab generates temporary encryption keys on the runner and removes its own Compose volumes afterward.
+
+The CI lab uses synthetic training data. Its automated signing is suitable only for the disposable lab. Real certificate requests require independent identity and role verification. GitHub-hosted CI results require a push to GitHub to verify.
+
+### Local pre-commit hook
+
+```bash
+bash scripts/install-hooks.sh
+git config --local --get core.hooksPath
+```
+
+The hook checks staged whitespace and Ruby and shell syntax. It reads staged file contents. Run the full quality gate from Phase 5 for Puppet validation and catalog tests. The installer preserves an existing custom hooks path by stopping for review.
+
+### Review and promotion
+
+1. Create a feature branch from `development` and open a pull request into `development`.
+2. Review the code and require the quality and convergence jobs to pass.
+3. Open a promotion pull request from `development` into `production`. Review the full change and merge after the checks pass.
+4. Configure branch protection or repository rulesets in GitHub to require reviews and the two checks. These settings must be enabled in the repository settings.
+5. On the authorized Puppet deployment host, configure r10k with the repository URL and protected cache and environment directories. Deploy the environments and verify the deployed revision.
+
+```bash
+r10k -c /etc/puppetlabs/r10k/r10k.yaml deploy environment -p
+```
+
+The workflow tests changes. Deployment is performed separately by the authorized operator or your configured Code Manager. Protect deployment credentials and review the environment mapping before promoting.
+
+### Preview and apply
+
+On the intended agent, preview a catalog and inspect the report before applying.
+
+```bash
+sudo puppet agent --test --noop --detailed-exitcodes
+# After reviewing the preview and authorizing the changes:
+sudo puppet agent --test --detailed-exitcodes
+```
+
+With detailed exit codes, 0 means no changes, 2 means changes, 4 means failures, and 6 means changes and failures. Exit 1 indicates a run error. A scheduled agent run uses the configured interval and environment. `--test` performs an immediate run with one-time testing defaults. A noop run can still contact the server and generate a report.
+
+### Verification
+
+```bash
+bash scripts/install-hooks.sh
+git config --local --get core.hooksPath
+bash -n scripts/ci-lab.sh
+bash -n .githooks/pre-commit
+docker compose config --quiet
+```
+
+Expect `.githooks` from Git and exit code 0 from the syntax and Compose checks. On a fresh disposable lab with keys generated as described above, `bash scripts/ci-lab.sh` signs the lab requests and runs the convergence checks. It requires the lab to be running and will reject already signed agents. Capture the GitHub Actions job results and zero-change agent runs as evidence after pushing.
+
+On 2026-12-22, the fresh local Compose lab signed both requests and passed the convergence checks. The hosted workflow and repository protection settings remain unverified on GitHub.
+
 ## Environments and r10k
 
 Work on `development`, review changes and merge into `production`. On a separately managed Puppet Server, configure the source URL and writable cache/environment directories in a protected r10k configuration.

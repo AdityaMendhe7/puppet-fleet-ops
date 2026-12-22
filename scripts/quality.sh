@@ -14,6 +14,7 @@ bundle exec rubocop
 
 echo 'Checking shell and Puppetfile syntax'
 for script in scripts/*.sh lab/server/start.sh; do bash -n "$script"; done
+bash -n .githooks/pre-commit
 sh -n site-modules/profile/files/build-heartbeat.sh
 ruby -c Puppetfile
 
