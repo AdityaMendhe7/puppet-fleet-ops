@@ -28,6 +28,18 @@ The quality gate runs Puppet and EPP validation, linting, fact tests and rspec-p
 
 The [verification record](docs/verification.md) captures observed test and convergence output. The [operations guide](docs/operations.md) explains the certificate, compilation, dependency-cycle and drift drills. The [concept map](#puppet-concepts-in-this-repository) connects Puppet features to their implementation.
 
+### Lab screenshots
+
+These screenshots show sanitized verification reports rendered from the real local lab and quality-gate output on 2026-12-22. They summarize the command results and omit certificate material and private data.
+
+**Linux convergence** — Debian and Rocky each completed two agent runs, with zero changes on the second run.
+
+![Linux convergence verification report](docs/images/linux-convergence.png)
+
+**Quality and recovery** — The catalog tests passed and the drift drill returned changes followed by a clean run.
+
+![Quality and recovery verification report](docs/images/quality-and-recovery.png)
+
 ## Architecture
 
 ```mermaid

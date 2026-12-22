@@ -6,6 +6,18 @@ Observed locally on 2026-12-22 using Docker Desktop and a disposable Puppet Serv
 
 The hosted quality and convergence jobs passed on both environment branches in the [first successful run](https://github.com/AdityaMendhe7/puppet-fleet-ops/actions/runs/50991912888) and [second successful run](https://github.com/AdityaMendhe7/puppet-fleet-ops/actions/runs/50991900820). An earlier run exposed a file permission issue in the generated encrypted lab data. The workflow now sets its read permissions before starting the disposable server.
 
+## Screenshot provenance
+
+The README images are browser screenshots of sanitized reports generated from the 2026-12-22 local `ci-lab.sh`, `quality.sh` and `verify-drills.sh` output. The renderer extracts only allowlisted result lines. Raw logs and certificate material are excluded from Git.
+
+```bash
+python3 scripts/render-evidence.py --lab /path/to/lab.log \
+  --quality /path/to/quality.log --drills /path/to/drills.log \
+  --output /tmp/puppet-evidence
+```
+
+Open the resulting HTML pages in a browser to capture updated images. Run the commands successfully before using their logs.
+
 ## Quality gate
 
 Command
