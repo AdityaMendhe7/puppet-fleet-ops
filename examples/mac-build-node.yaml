@@ -1,0 +1,11 @@
+# Copy to data/nodes/<signed-certname>.yaml after provisioning the account and Homebrew.
+profile::macos_base::manage_packages: true
+profile::macos_base::casks: []
+# Add real internal host entries only if required.
+profile::macos_base::hosts: {}
+profile::mac_build_agent::build_user: buildagent
+profile::mac_build_agent::build_home: /Users/buildagent
+profile::mac_build_agent::require_xcode_cli_tools: true
+profile::mac_build_agent::manage_preferences: true
+profile::mac_build_agent::xcode_parallel_jobs: 4
+profile::mac_build_agent::manage_heartbeat: true

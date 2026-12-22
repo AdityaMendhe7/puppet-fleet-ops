@@ -1,4 +1,6 @@
-# The macOS profiles are implemented in Phase 4.
 class role::mac_build_agent {
-  notify { 'macOS management is pending Phase 4': }
+  contain profile::macos_base
+  contain profile::mac_build_agent
+
+  Class['profile::macos_base'] -> Class['profile::mac_build_agent']
 }

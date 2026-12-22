@@ -13,3 +13,13 @@ profile::firewall::tcp_ports:
 profile::logrotate::retention: 7
 profile::nginx::listen_port: 80
 profile::nginx::server_name: '_'
+profile::macos_base::manage_packages: true
+profile::macos_base::formulae: []
+profile::macos_base::casks: []
+profile::macos_base::hosts: {}
+profile::mac_build_agent::build_user: buildagent
+profile::mac_build_agent::build_home: /Users/buildagent
+profile::mac_build_agent::xcode_parallel_jobs: 4
+profile::mac_build_agent::require_xcode_cli_tools: false
+profile::mac_build_agent::manage_preferences: false
+profile::mac_build_agent::manage_heartbeat: false

@@ -1,2 +1,7 @@
 ---
-# macOS settings are added in Phase 4.
+profile::macos_base::formulae:
+  - git
+  - jq
+# Optional GUI application. Remove for headless build agents.
+profile::macos_base::casks:
+  - visual-studio-code

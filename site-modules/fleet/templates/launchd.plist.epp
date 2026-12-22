@@ -11,6 +11,14 @@
     <string><%= $argument.regsubst('&', '&amp;', 'G').regsubst('<', '&lt;', 'G').regsubst('>', '&gt;', 'G') %></string>
 <% } -%>
   </array>
+<% if $job['user_name'] { -%>
+  <key>UserName</key>
+  <string><%= $job['user_name'].regsubst('&', '&amp;', 'G').regsubst('<', '&lt;', 'G').regsubst('>', '&gt;', 'G') %></string>
+<% } -%>
+<% if $job['keep_alive'] != undef { -%>
+  <key>KeepAlive</key>
+  <<%= $job['keep_alive'] ? { true => 'true', false => 'false' } %>/>
+<% } -%>
   <key>RunAtLoad</key>
   <<%= $job['run_at_load'] ? { true => 'true', false => 'false' } %>/>
 </dict>
