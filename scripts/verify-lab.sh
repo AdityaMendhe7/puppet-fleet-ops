@@ -18,5 +18,14 @@ for agent in agent-debian agent-rocky; do
       exit 1
     fi
   done
-  docker compose exec -T "$agent" cat /etc/puppet-fleet-ops.txt
+  case "$agent" in
+    agent-debian) expected="Managed by puppet-fleet-ops on agent-debian" ;;
+    agent-rocky) expected="Managed by puppet-fleet-ops on RedHat family" ;;
+  esac
+  actual="$(docker compose exec -T "$agent" cat /etc/puppet-fleet-ops.txt)"
+  if [[ "$actual" != "$expected" ]]; then
+    echo "Unexpected managed file content on $agent" >&2
+    exit 1
+  fi
+  echo "$actual"
 done

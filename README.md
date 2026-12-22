@@ -92,7 +92,7 @@ Expect the RedHat hierarchy entry to return the Rocky message. A standalone look
 
 On 2026-12-21, the lab ran on Docker Desktop on an ARM64 Mac. Puppet Server 8.7.0 and Puppet agents 8.10.0 were observed. Both requests were manually signed, both agents received catalogs, and the second runs returned exit code 0. Debian received its node override and Rocky received the RedHat-family value. Puppet parser validation, `ruby -c Puppetfile`, Compose configuration validation, and shell syntax checks passed.
 
-The lab agents ran in Linux containers. No Puppet catalog was applied to macOS. The r10k deployment path and Forge module installation require separate verification.
+The lab agents ran in Linux containers. No Puppet catalog was applied to macOS. A disposable container with r10k 5.0.3 successfully deployed the production and development branches with `-p` from a local Git remote. The lab server itself uses the bind-mounted checkout.
 
 ### Stop and reset
 
