@@ -170,7 +170,7 @@ Expect `Synthetic Darwin catalog compiled`, `Launchd plist structure verified`, 
 
 On 2026-12-22, synthetic catalogs compiled in the Linux lab, the generated plist passed macOS `plutil -lint`, and the Xcode fact unit tests passed. Puppet parser and EPP validation and the Linux regression checks passed. The host's read-only `xcode-select -p` returned `/Library/Developer/CommandLineTools`.
 
-**No Puppet catalog was applied to a physical Mac.** Homebrew installs, launchd startup, user preferences, host-file changes and native idempotence remain unverified. rspec-puppet coverage is planned for Phase 5.
+**No Puppet catalog was applied to a physical Mac.** Homebrew installs, launchd startup, user preferences, host-file changes and native idempotence remain unverified. Phase 5 adds rspec-puppet coverage using simulated Darwin facts.
 
 For a separately provisioned test Mac, first review a noop run:
 
@@ -204,6 +204,51 @@ docker compose down
 ```
 
 This preserves the lab CA and agent certificates.
+
+## Phase 5 quality gates
+
+The quality gate validates Puppet and EPP syntax, checks Puppet and Ruby style, checks shell syntax, runs custom fact unit tests and compiles catalogs with rspec-puppet. The catalog tests cover Linux and Darwin roles, SSH hardening, sudo permissions, the configuration defined type, launchd resources, classification and the custom function.
+
+The Linux fixtures come from rspec-puppet-facts for Debian and Rocky. Darwin coverage includes a FacterDB snapshot and a synthetic Apple Silicon fixture. These tests compile catalogs on Linux. Native macOS application remains unverified.
+
+### Run locally
+
+Use Ruby 3.2 and Bundler 2.4.19.
+
+```bash
+gem install bundler -v 2.4.19
+bundle _2.4.19_ install
+bash scripts/setup-test-modules.sh
+bash scripts/quality.sh
+```
+
+Alternatively, with Docker installed
+
+```bash
+bash scripts/setup-test-modules.sh
+docker build -f lab/quality/Dockerfile -t puppet-fleet-ops-quality:local .
+docker run --rm -v "$PWD:/repo" puppet-fleet-ops-quality:local
+```
+
+The setup script downloads the pinned Homebrew provider and verifies its SHA-256. The quality image uses the checked-in lockfile. The internal site modules have no standalone metadata.json, so metadata-json-lint does not apply.
+
+### Verification and evidence
+
+On 2026-12-22 the quality gate passed with 37 rspec-puppet examples, four fact unit tests and eight assertions. Puppet lint and RuboCop reported no offenses. The existing lab checks exercise agent convergence and a second run with no changes.
+
+With the local lab running, repeat the integration checks
+
+```bash
+bash scripts/verify-lab.sh
+bash scripts/verify-language.sh
+bash scripts/verify-macos.sh
+```
+
+The second run for each Linux agent must exit with code 0. The language checks should report the expected invalid-input and cycle failures. The macOS verification compiles synthetic catalogs and validates the generated plist. It does not install packages or start a LaunchDaemon on a Mac. The lab's Linux nodes disable package and service management, as described above.
+
+Save the quality output and the second agent-run summaries as portfolio evidence. Redact hostnames and environment details before sharing logs publicly.
+
+On 2026-12-22, the Docker quality image built successfully, the quality command passed, and all three lab verification scripts passed. Native macOS application and Linux package and service enforcement still require target-host testing.
 
 ## Environments and r10k
 
