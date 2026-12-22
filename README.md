@@ -1,6 +1,6 @@
 # Puppet Fleet Ops
 
-A standalone Puppet control repository for a small Linux and macOS fleet. The current phase adds custom Puppet language features to the role and profile architecture, including a service-manager fact, typed configuration resources and EPP templates. The macOS role is a scaffold until Phase 4.
+A standalone Puppet control repository for a small Linux and macOS fleet. The control repository manages Linux roles and provides a macOS build-agent role with Homebrew, configuration files, guarded preferences and an optional launchd heartbeat.
 
 ## Architecture
 
@@ -21,8 +21,8 @@ The Compose lab bind-mounts the checkout's control-repo files into the productio
 | Path | Purpose |
 | --- | --- |
 | `manifests/site.pp` | Selects and includes exactly one allowed role |
-| `site-modules/role/` | Linux base, web server and macOS role scaffold |
-| `site-modules/profile/` | Typed Linux profiles and module-level Hiera defaults |
+| `site-modules/role/` | Linux base, web server and macOS build-agent roles |
+| `site-modules/profile/` | Typed Linux and macOS profiles and module-level Hiera defaults |
 | `site-modules/fleet/` | Custom fact, function, defined types, type aliases and EPP templates |
 | `tests/` | Language assertions, fact unit tests and safe failure fixtures |
 | `hiera.yaml`, `data/` | Encrypted, node, role, OS and common data |
@@ -135,7 +135,63 @@ Expect `Syntax OK`, two passing Ruby tests, `Fleet language assertions passed`, 
 
 The cycle fixture declares two files that each require the other. The fixed fixture removes the reverse edge so the first file precedes the second. Both are run with `--noop` by the verification script. Never apply the failure fixtures to a production node.
 
-Capture the language check output and the second agent runs for portfolio evidence. The cached Debian catalog was also checked for `backup: false` on the generated nginx file. The launchd template and Darwin fact branch were tested with synthetic inputs only. No macOS agent or launchd service was run.
+Capture the language check output and the second agent runs for portfolio evidence. The cached Debian catalog was also checked for `backup: false` on the generated nginx file. The launchd template was tested with synthetic inputs. Phase 4 adds the build-agent profile.
+
+## Phase 4 macOS build agents
+
+`profile::macos_base` manages Homebrew formulae and casks from Hiera, selected host entries and an SSH client drop-in. `profile::mac_build_agent` can manage an Xcode preference for the build user and a system launchd heartbeat. The daemon runs as the configured non-root account and writes a timestamp under `/Library/Application Support/PuppetFleetOps/state/`.
+
+The role's sample package list includes Git, jq and Visual Studio Code. Remove the GUI cask for headless machines. The pinned [Homebrew Puppet provider](https://forge.puppet.com/modules/thekevjames/homebrew) supplies the `brew` and `brewcask` providers. Deploy the Puppetfile dependencies through r10k before managing packages.
+
+### Prerequisites and opt-in
+
+- Provision Homebrew with a non-root owner at its standard Apple Silicon or Intel prefix. The catalog does not install Homebrew.
+- Provision the build account and its home directory through your device management process. The catalog does not create accounts.
+- Run the Puppet agent with the privileges needed for system files and LaunchDaemons.
+- Review the package list and cask installer requirements. GUI casks may require interaction or MDM deployment.
+- Check that `/etc/ssh/ssh_config` includes `/etc/ssh/ssh_config.d/*`.
+
+Preferences and the heartbeat are disabled in the shared defaults. After provisioning, adapt `examples/mac-build-node.yaml` into `data/nodes/<certname>.yaml`. Replace the sample account and home with real values. For a signed role, request `pp_role: mac_build_agent` in the agent's CSR attributes before its first request and review the extension at the CA. Role-specific Hiera data requires that signed extension.
+
+The optional `fleet_xcode_cli_tools` fact checks the selected developer directory using `xcode-select -p`. When required, a missing selection fails catalog compilation. It does not install or accept Xcode licenses.
+
+### macOS verification
+
+With the local lab running, run
+
+```bash
+bash scripts/verify-macos.sh
+ruby tests/xcode_fact_test.rb
+```
+
+The script downloads the pinned provider into a disposable container directory and verifies its SHA-256. It compiles catalogs using synthetic Darwin facts and signed-role context. It checks package providers, host entries, preference guards, launchd resources and file permissions. It also checks the missing-tools guard and default opt-outs. The rendered plist is parsed and, when available, checked with `plutil`.
+
+Expect `Synthetic Darwin catalog compiled`, `Launchd plist structure verified`, `Missing Xcode tools rejected` and `Default opt-out catalog verified`. On macOS, `plutil` should report `OK`.
+
+On 2026-12-22, synthetic catalogs compiled in the Linux lab, the generated plist passed macOS `plutil -lint`, and the Xcode fact unit tests passed. Puppet parser and EPP validation and the Linux regression checks passed. The host's read-only `xcode-select -p` returned `/Library/Developer/CommandLineTools`.
+
+**No Puppet catalog was applied to a physical Mac.** Homebrew installs, launchd startup, user preferences, host-file changes and native idempotence remain unverified. rspec-puppet coverage is planned for Phase 5.
+
+For a separately provisioned test Mac, first review a noop run:
+
+```bash
+sudo puppet agent --test --noop --detailed-exitcodes
+```
+
+Exit 0 means no changes and 2 means proposed changes. Review failures and proposed changes before any real run. Once explicitly approved for that test Mac, verify the heartbeat with
+
+```bash
+sudo launchctl print system/com.example.puppet-fleet.build-heartbeat
+sudo cat '/Library/Application Support/PuppetFleetOps/state/heartbeat'
+```
+
+These native deployment commands have not been run by this project. Capture a redacted noop report and launchd status as evidence after native testing.
+
+### Platform responsibilities
+
+Linux profiles use systemd services and distribution packages. macOS uses launchd plists and Homebrew providers for the resources shown here. The launchd job uses a dedicated non-root user even though the system plist is root-owned. User preferences can depend on the user's login and management context, so verify them on the target Mac.
+
+MDM or Jamf can provision devices, enforce enrollment and manage Apple configuration profiles. Puppet can manage the files, packages and services in its catalog. Coordinate ownership of settings to avoid competing management systems.
 
 ### Lab safety and limits
 
@@ -159,4 +215,4 @@ cp r10k.yaml.example /etc/puppetlabs/r10k/r10k.yaml
 r10k -c /etc/puppetlabs/r10k/r10k.yaml deploy environment -p
 ```
 
-The lab mounts the checkout directly. Phase 1 verified r10k deployment from a local Git remote in a disposable container. The current lab does not install Forge modules and the Phase 2 profiles use built-in Puppet resources.
+The lab mounts the checkout directly. Phase 1 verified r10k deployment from a local Git remote in a disposable container. The normal lab does not install Forge modules. The Darwin compilation test loads the pinned Homebrew provider separately.
