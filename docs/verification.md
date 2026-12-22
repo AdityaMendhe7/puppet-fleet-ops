@@ -1,6 +1,10 @@
 # Verification record
 
-Observed locally on 2026-12-22 using Docker Desktop and a disposable Puppet Server with Debian and Rocky agents. GitHub-hosted workflow execution and branch protection have not been verified.
+Observed locally on 2026-12-22 using Docker Desktop and a disposable Puppet Server with Debian and Rocky agents. Branch protection settings have not been verified.
+
+## GitHub Actions
+
+The hosted quality and convergence jobs passed on both environment branches in the [first successful run](https://github.com/AdityaMendhe7/puppet-fleet-ops/actions/runs/50991912888) and [second successful run](https://github.com/AdityaMendhe7/puppet-fleet-ops/actions/runs/50991900820). An earlier run exposed a file permission issue in the generated encrypted lab data. The workflow now sets its read permissions before starting the disposable server.
 
 ## Quality gate
 

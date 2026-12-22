@@ -284,7 +284,7 @@ On 2026-12-22, the Docker quality image built successfully, the quality command 
 
 GitHub Actions runs the **Puppet quality** workflow on pushes and pull requests targeting `development` and `production`. The quality job builds the Ruby quality image and runs the Phase 5 gate. The convergence job starts a disposable Puppet Server and two agents, signs the checked-in lab role requests, and requires a zero-change second run on each agent. Both jobs use read-only repository permissions and a pinned checkout action. The lab generates temporary encryption keys on the runner and removes its own Compose volumes afterward.
 
-The CI lab uses synthetic training data. Its automated signing is suitable only for the disposable lab. Real certificate requests require independent identity and role verification. GitHub-hosted CI results require a push to GitHub to verify.
+The CI lab uses synthetic training data. Its automated signing is suitable only for the disposable lab. Real certificate requests require independent identity and role verification. The [verification record](docs/verification.md) links to the successful hosted runs.
 
 ### Local pre-commit hook
 
@@ -333,7 +333,7 @@ docker compose config --quiet
 
 Expect `.githooks` from Git and exit code 0 from the syntax and Compose checks. On a fresh disposable lab with keys generated as described above, `bash scripts/ci-lab.sh` signs the lab requests and runs the convergence checks. It requires the lab to be running and will reject already signed agents. Capture the GitHub Actions job results and zero-change agent runs as evidence after pushing.
 
-On 2026-12-22, the fresh local Compose lab signed both requests and passed the convergence checks. The hosted workflow and repository protection settings remain unverified on GitHub.
+On 2026-12-22, the fresh local Compose lab signed both requests and passed the convergence checks. The hosted quality and convergence jobs also passed. Repository protection settings remain unverified.
 
 ## Environments and r10k
 
