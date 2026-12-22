@@ -1,0 +1,2 @@
+---
+fleet_bootstrap::message: "Managed by puppet-fleet-ops on agent-debian"

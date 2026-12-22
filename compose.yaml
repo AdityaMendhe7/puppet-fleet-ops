@@ -1,0 +1,28 @@
+services:
+  puppet:
+    build: ./lab/server
+    hostname: puppet
+    command: ["bash", "/lab/start.sh"]
+    ports:
+      - "127.0.0.1:8140:8140"
+    volumes:
+      - ./lab/server/start.sh:/lab/start.sh:ro
+      - ./lab/server/puppet.conf:/etc/puppetlabs/puppet/puppet.conf:ro
+      - .:/etc/puppetlabs/code/environments/production:ro
+      - puppet-ca:/etc/puppetlabs/puppetserver/ca
+      - puppet-ssl:/etc/puppetlabs/puppet/ssl
+  agent-debian:
+    build: ./lab/debian
+    hostname: agent-debian
+    volumes:
+      - debian-ssl:/etc/puppetlabs/puppet/ssl
+  agent-rocky:
+    build: ./lab/rocky
+    hostname: agent-rocky
+    volumes:
+      - rocky-ssl:/etc/puppetlabs/puppet/ssl
+volumes:
+  puppet-ca:
+  puppet-ssl:
+  debian-ssl:
+  rocky-ssl:

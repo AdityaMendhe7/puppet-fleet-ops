@@ -1,0 +1,7 @@
+---
+# Replace remote with the URL of your standalone control repository.
+:cachedir: /var/cache/r10k
+:sources:
+  :fleet:
+    remote: 'REPLACE_WITH_CONTROL_REPO_GIT_URL'
+    basedir: /etc/puppetlabs/code/environments

@@ -1,0 +1,7 @@
+.git
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+.env
+modules
