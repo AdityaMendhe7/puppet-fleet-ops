@@ -1,0 +1,13 @@
+/modules/
+/.bundle/
+/vendor/
+/coverage/
+/pkg/
+*.log
+.DS_Store
+*.pem
+*.key
+*.p12
+*.jks
+/r10k.yaml
+.env
