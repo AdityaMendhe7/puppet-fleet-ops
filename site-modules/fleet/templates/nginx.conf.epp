@@ -1,0 +1,6 @@
+<%- | Integer[1, 65535] $listen_port, String[1] $server_name | -%>
+server {
+  listen <%= $listen_port %>;
+  server_name <%= $server_name %>;
+  location / { return 200 'fleet web server\n'; }
+}

@@ -16,19 +16,20 @@ class profile::nginx (
     mode    => '0755',
     require => File['/etc/nginx'],
   }
-  file { '/etc/nginx/conf.d/fleet.conf':
-    ensure  => file,
-    owner   => 'root',
-    group   => 'root',
-    mode    => '0644',
-    content => "server {\n  listen ${listen_port};\n  server_name ${server_name};\n  location / { return 200 'fleet web server\\n'; }\n}\n",
-    require => File['/etc/nginx/conf.d'],
+  $valid_name = fleet::server_name($server_name)
+  $notify_service = if $profile::base::manage_services { 'nginx' } else { undef }
+  fleet::app_config { '/etc/nginx/conf.d/fleet.conf':
+    content      => epp('fleet/nginx.conf.epp', {
+      'listen_port' => $listen_port,
+      'server_name' => $valid_name,
+    }),
+    service_name => $notify_service,
+    require      => File['/etc/nginx/conf.d'],
   }
   if $profile::base::manage_services {
     service { 'nginx':
       ensure    => running,
       enable    => true,
-      subscribe => File['/etc/nginx/conf.d/fleet.conf'],
     }
   }
   if $profile::base::manage_packages {

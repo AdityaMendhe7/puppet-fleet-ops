@@ -29,7 +29,7 @@ class profile::time_sync (
     service { $service_name:
       ensure    => running,
       enable    => true,
-      subscribe => File[$config_path],
     }
+    File[$config_path] ~> Service[$service_name]
   }
 }

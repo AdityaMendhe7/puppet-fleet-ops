@@ -8,6 +8,18 @@ class profile::base (
     fail('profile::base requires Linux')
   }
 
+  if $manage_services and $facts['fleet_service_manager'] != 'systemd' {
+    fail('Linux service management requires the systemd service manager')
+  }
+
+  file { '/etc/puppet-fleet-service-manager':
+    ensure  => file,
+    owner   => 'root',
+    group   => 'root',
+    mode    => '0644',
+    content => "${facts['fleet_service_manager']}\n",
+  }
+
   if $manage_packages {
     package { $packages:
       ensure => installed,

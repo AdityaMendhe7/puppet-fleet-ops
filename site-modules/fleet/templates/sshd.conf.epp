@@ -1,0 +1,3 @@
+<%- | Enum['yes', 'no', 'prohibit-password', 'forced-commands-only'] $permit_root_login, Enum['yes', 'no'] $password_authentication | -%>
+PermitRootLogin <%= $permit_root_login %>
+PasswordAuthentication <%= $password_authentication %>

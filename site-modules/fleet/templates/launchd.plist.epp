@@ -1,0 +1,17 @@
+<%- | Fleet::Launchd_job $job | -%>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string><%= $job['label'].regsubst('&', '&amp;', 'G').regsubst('<', '&lt;', 'G').regsubst('>', '&gt;', 'G') %></string>
+  <key>ProgramArguments</key>
+  <array>
+<% $job['program_arguments'].each |String $argument| { -%>
+    <string><%= $argument.regsubst('&', '&amp;', 'G').regsubst('<', '&lt;', 'G').regsubst('>', '&gt;', 'G') %></string>
+<% } -%>
+  </array>
+  <key>RunAtLoad</key>
+  <<%= $job['run_at_load'] ? { true => 'true', false => 'false' } %>/>
+</dict>
+</plist>

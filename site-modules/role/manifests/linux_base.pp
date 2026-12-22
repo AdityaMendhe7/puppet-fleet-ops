@@ -8,10 +8,17 @@ class role::linux_base {
   contain profile::logrotate
   contain profile::monitoring
 
-  Class['profile::base'] -> Class['profile::ssh_hardening']
-  Class['profile::base'] -> Class['profile::users'] -> Class['profile::sudo']
-  Class['profile::base'] -> Class['profile::time_sync']
-  Class['profile::base'] -> Class['profile::firewall']
-  Class['profile::base'] -> Class['profile::logrotate']
-  Class['profile::base'] -> Class['profile::monitoring']
+  fleet::anchor { 'linux_base::profiles_begin': }
+  fleet::anchor { 'linux_base::profiles_end': }
+
+  Class['profile::base'] -> Fleet::Anchor['linux_base::profiles_begin']
+  Fleet::Anchor['linux_base::profiles_begin'] -> Class['profile::ssh_hardening']
+  Fleet::Anchor['linux_base::profiles_begin'] -> Class['profile::users'] -> Class['profile::sudo']
+  Fleet::Anchor['linux_base::profiles_begin'] -> Class['profile::time_sync']
+  Fleet::Anchor['linux_base::profiles_begin'] -> Class['profile::firewall']
+  Fleet::Anchor['linux_base::profiles_begin'] -> Class['profile::logrotate']
+  Fleet::Anchor['linux_base::profiles_begin'] -> Class['profile::monitoring']
+  Class['profile::ssh_hardening', 'profile::sudo', 'profile::time_sync',
+    'profile::firewall', 'profile::logrotate', 'profile::monitoring']
+  -> Fleet::Anchor['linux_base::profiles_end']
 }

@@ -18,12 +18,11 @@ class profile::ssh_hardening (
     mode    => '0755',
     require => File['/etc/ssh'],
   }
-  file { '/etc/ssh/sshd_config.d/50-fleet.conf':
-    ensure  => file,
-    owner   => 'root',
-    group   => 'root',
-    mode    => '0644',
-    content => "PermitRootLogin ${permit_root_login}\nPasswordAuthentication ${password_authentication}\n",
+  fleet::app_config { '/etc/ssh/sshd_config.d/50-fleet.conf':
+    content => epp('fleet/sshd.conf.epp', {
+      'permit_root_login'         => $permit_root_login,
+      'password_authentication' => $password_authentication,
+    }),
     require => File['/etc/ssh/sshd_config.d'],
   }
   if $profile::base::manage_services {
