@@ -1,3 +1,4 @@
+# Compose the Linux baseline profiles in dependency order.
 class role::linux_base {
   contain profile::base
   contain profile::ssh_hardening

@@ -1,3 +1,4 @@
+# Manage common Linux files and guard service management.
 class profile::base (
   Boolean $manage_packages,
   Boolean $manage_services,

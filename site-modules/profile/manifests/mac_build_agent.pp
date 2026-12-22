@@ -1,3 +1,4 @@
+# Optionally manage build-user preferences and a launchd heartbeat.
 class profile::mac_build_agent (
   Pattern[/\A(?!root\z)[a-z_][a-z0-9_-]{0,31}\z/] $build_user,
   Pattern[/\A\/Users\/[a-z_][a-z0-9_-]{0,31}\z/] $build_home,
@@ -14,9 +15,11 @@ class profile::mac_build_agent (
   }
 
   if $manage_preferences {
+    $preference = 'IDEBuildOperationMaxNumberOfConcurrentCompileTasks'
+    $read_check = "/usr/bin/defaults read com.apple.dt.Xcode ${preference} 2>/dev/null | /usr/bin/grep -qx ${xcode_parallel_jobs}"
     exec { 'fleet-xcode-parallel-jobs':
-      command     => "/usr/bin/defaults write com.apple.dt.Xcode IDEBuildOperationMaxNumberOfConcurrentCompileTasks -int ${xcode_parallel_jobs}",
-      unless      => "/bin/sh -c '/usr/bin/defaults read com.apple.dt.Xcode IDEBuildOperationMaxNumberOfConcurrentCompileTasks 2>/dev/null | /usr/bin/grep -qx ${xcode_parallel_jobs}'",
+      command     => "/usr/bin/defaults write com.apple.dt.Xcode ${preference} -int ${xcode_parallel_jobs}",
+      unless      => "/bin/sh -c '${read_check}'",
       user        => $build_user,
       environment => ["HOME=${build_home}"],
       path        => ['/usr/bin', '/bin'],

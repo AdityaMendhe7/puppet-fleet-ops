@@ -1,3 +1,4 @@
+# Manage chrony configuration and service.
 class profile::time_sync (
   Array[String[1], 1] $servers,
   String[1] $service_name,
@@ -27,8 +28,8 @@ class profile::time_sync (
   }
   if $profile::base::manage_services {
     service { $service_name:
-      ensure    => running,
-      enable    => true,
+      ensure => running,
+      enable => true,
     }
     File[$config_path] ~> Service[$service_name]
   }

@@ -1,3 +1,4 @@
+# Manage nginx and its fleet virtual host.
 class profile::nginx (
   Integer[1, 65535] $listen_port,
   String[1] $server_name,
@@ -28,8 +29,8 @@ class profile::nginx (
   }
   if $profile::base::manage_services {
     service { 'nginx':
-      ensure    => running,
-      enable    => true,
+      ensure => running,
+      enable => true,
     }
   }
   if $profile::base::manage_packages {

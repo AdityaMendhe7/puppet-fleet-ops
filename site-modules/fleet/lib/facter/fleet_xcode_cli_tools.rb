@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Detect a selected developer directory on macOS without installing anything.
 require 'open3'
 

@@ -1,3 +1,4 @@
+# Manage the node exporter package and service.
 class profile::monitoring (
   String[1] $package_name,
   String[1] $service_name,

@@ -5,3 +5,7 @@
 **/*.jks
 .env
 modules
+data/secrets.eyaml
+vendor
+.bundle
+.rspec_status

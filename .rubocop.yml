@@ -1,0 +1,24 @@
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  DisabledByDefault: true
+  Include:
+    - '**/*.rb'
+    - Gemfile
+  Exclude:
+    - 'vendor/**/*'
+    - '.bundle/**/*'
+    - 'modules/**/*'
+
+Lint:
+  Enabled: true
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
+
+Layout/TrailingWhitespace:
+  Enabled: true
+
+Layout/TrailingEmptyLines:
+  Enabled: true

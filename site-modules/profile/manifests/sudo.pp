@@ -1,3 +1,4 @@
+# Manage per-account Linux sudo policy files.
 class profile::sudo (
   Hash[Pattern[/\A[a-z_][a-z0-9_-]*\z/], String[1]] $rules,
 ) {

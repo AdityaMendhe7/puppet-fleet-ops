@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Exercise the fact's resolver without changing the host's service manager.
 require 'minitest/autorun'
 require 'minitest/mock'

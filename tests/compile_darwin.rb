@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Compile a synthetic Darwin catalog. This never applies resources.
 require 'fileutils'
 require 'json'

@@ -1,3 +1,4 @@
+# Manage macOS packages, host entries and SSH client settings.
 class profile::macos_base (
   Boolean $manage_packages,
   Array[Pattern[/\A[a-z0-9][a-z0-9@+_.-]*\z/]] $formulae,

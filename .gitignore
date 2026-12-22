@@ -13,3 +13,5 @@
 .env
 /.lab-secrets/
 /data/secrets.eyaml
+/.rspec_status
+/spec/fixtures/

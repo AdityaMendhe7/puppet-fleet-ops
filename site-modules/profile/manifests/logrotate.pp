@@ -1,3 +1,4 @@
+# Configure rotation for fleet application logs.
 class profile::logrotate (
   Integer[1, 365] $retention,
 ) {

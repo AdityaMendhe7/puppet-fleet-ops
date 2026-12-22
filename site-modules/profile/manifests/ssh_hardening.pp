@@ -1,3 +1,4 @@
+# Manage the Linux SSH server hardening drop-in.
 class profile::ssh_hardening (
   Enum['yes', 'no', 'prohibit-password', 'forced-commands-only'] $permit_root_login,
   Enum['yes', 'no'] $password_authentication,
@@ -20,7 +21,7 @@ class profile::ssh_hardening (
   }
   fleet::app_config { '/etc/ssh/sshd_config.d/50-fleet.conf':
     content => epp('fleet/sshd.conf.epp', {
-      'permit_root_login'         => $permit_root_login,
+      'permit_root_login'       => $permit_root_login,
       'password_authentication' => $password_authentication,
     }),
     require => File['/etc/ssh/sshd_config.d'],

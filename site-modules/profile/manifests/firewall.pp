@@ -1,3 +1,4 @@
+# Manage the Linux nftables policy and service.
 class profile::firewall (
   Pattern[/\A\//] $config_path,
   Array[Integer[1, 65535], 1] $tcp_ports,
