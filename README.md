@@ -1,17 +1,47 @@
 # Puppet Fleet Ops
 
-A standalone Puppet control repository for a small Linux and macOS fleet. The control repository manages Linux roles and provides a macOS build-agent role with Homebrew, configuration files, guarded preferences and an optional launchd heartbeat.
+A Puppet control repository for managing a mixed Linux and macOS fleet. It demonstrates how to classify nodes, enforce configuration, test catalogs and verify convergence with a real Puppet Server and two Linux agents.
+
+The local lab runs Debian and Rocky Linux in Docker. The macOS build-agent role is validated with Darwin facts and a rendered launchd plist. Native macOS deployment remains unverified.
+
+## Project highlights
+
+- **Puppet architecture** — Roles and profiles, typed parameters, Hiera precedence, module defaults and CA-signed role extensions.
+- **Configuration management** — SSH hardening, users, sudo, time synchronization, nftables, log rotation, monitoring and nginx.
+- **Puppet language** — Custom facts, a validation function, defined types, type aliases, EPP templates and resource relationships.
+- **macOS support** — Homebrew providers, managed host and SSH entries, guarded Xcode preferences and an opt-in launchd job.
+- **Quality and operations** — Catalog tests, CI workflows, idempotence checks and four troubleshooting drills.
+
+## Quick start
+
+For a first local quality run, install Docker and run from the repository root.
+
+~~~bash
+bash scripts/setup-test-modules.sh
+docker build -f lab/quality/Dockerfile -t puppet-fleet-ops-quality:local .
+docker run --rm -v "$PWD:/repo" puppet-fleet-ops-quality:local
+~~~
+
+The quality gate runs Puppet and EPP validation, linting, fact tests and rspec-puppet. The expected result is 37 examples and 0 failures. For a live server and agents, follow the [local lab setup](#local-lab) and [certificate signing](#sign-the-lab-certificates).
+
+## Project evidence
+
+The [verification record](docs/verification.md) captures observed test and convergence output. The [operations guide](docs/operations.md) explains the certificate, compilation, dependency-cycle and drift drills. The [concept map](#puppet-concepts-in-this-repository) connects Puppet features to their implementation.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Git[Production and development branches] -->|r10k| Env[Puppet environments]
+  Git[Control repository] -->|r10k in deployment| Env[Puppet environments]
   Env --> Server[Puppet Server and CA]
-  Debian[Debian agent] -->|Signed web_server role| Server
-  Rocky[Rocky agent] -->|Signed linux_base role| Server
-  Server -->|Catalogs over TLS| Debian
-  Server -->|Catalogs over TLS| Rocky
+  Hiera[Hiera data and module defaults] --> Server
+  Debian[Debian agent] -->|TLS request and signed role| Server
+  Rocky[Rocky agent] -->|TLS request and signed role| Server
+  Server -->|Web catalog| Debian
+  Server -->|Linux base catalog| Rocky
+  Debian -->|Run reports| Reports[Report storage]
+  Rocky -->|Run reports| Reports
+  Reports --- Server
 ```
 
 The Compose lab bind-mounts the checkout's control-repo files into the production environment. It uses a fresh lab CA under the Compose project name `puppet-fleet-ops-phase2`. The checkout is mounted read-only as a single directory so Git changes do not leave stale individual bind mounts. The encryption keys live outside the checkout and are mounted separately.
