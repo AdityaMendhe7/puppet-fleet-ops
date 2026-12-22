@@ -28,6 +28,11 @@ for agent in agent-debian agent-rocky; do
     exit 1
   fi
   docker compose exec -T "$agent" grep -q "rotate $retention" /etc/logrotate.d/fleet
+  manager="$(docker compose exec -T "$agent" cat /etc/puppet-fleet-service-manager)"
+  if [[ "$manager" != "unavailable" ]]; then
+    echo "Unexpected lab service manager: $manager" >&2
+    exit 1
+  fi
   echo "$actual"
 done
 

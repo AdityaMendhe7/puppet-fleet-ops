@@ -1,6 +1,6 @@
 # Puppet Fleet Ops
 
-A standalone Puppet control repository for a small Linux and macOS fleet. Phase 2 adds role and profile classification, typed parameters, Hiera data and an encrypted training value. The macOS role is a scaffold until Phase 4.
+A standalone Puppet control repository for a small Linux and macOS fleet. The current phase adds custom Puppet language features to the role and profile architecture, including a service-manager fact, typed configuration resources and EPP templates. The macOS role is a scaffold until Phase 4.
 
 ## Architecture
 
@@ -23,6 +23,8 @@ The Compose lab bind-mounts the checkout's control-repo files into the productio
 | `manifests/site.pp` | Selects and includes exactly one allowed role |
 | `site-modules/role/` | Linux base, web server and macOS role scaffold |
 | `site-modules/profile/` | Typed Linux profiles and module-level Hiera defaults |
+| `site-modules/fleet/` | Custom fact, function, defined types, type aliases and EPP templates |
+| `tests/` | Language assertions, fact unit tests and safe failure fixtures |
 | `hiera.yaml`, `data/` | Encrypted, node, role, OS and common data |
 | `examples/secrets.eyaml.example` | Encrypted example whose matching key is excluded from Git |
 | `Puppetfile`, `r10k.yaml.example` | Pinned Forge dependencies and r10k source example |
@@ -98,6 +100,42 @@ The explanation script supplies Debian facts and local identity fields to `puppe
 On 2026-12-21, Puppet Server and both Linux agents compiled and applied catalogs in Docker Desktop. Both second runs returned 0. The lab verified the node override, role-specific nginx and log rotation settings, the demo account and sudo rule. Parser validation, YAML parsing, shell syntax checks, Puppetfile Ruby syntax and the lookup explanation passed. The training value decrypted as `Sensitive`. A disposable web catalog also compiled with package and service management enabled, without applying it.
 
 Capture the signed certificate list, lookup explanation and second-run output as portfolio evidence. Avoid capturing private keys or decrypted secrets.
+
+## Phase 3 language features
+
+| Concept | Demonstration |
+| --- | --- |
+| Custom fact | `fleet_service_manager` reports systemd, launchd, unavailable or unknown. The Linux profile guards service management with it. |
+| Custom function | `fleet::server_name` normalizes and validates DNS names before nginx rendering. The nginx default name `_` is allowed. |
+| Defined type | `fleet::app_config` manages a root-owned file and optionally notifies its service. |
+| Type aliases | `Fleet::File_mode` checks file modes. `Fleet::Launchd_job` defines the launchd template input. |
+| EPP | nginx and SSH use templates in active Linux catalogs. The launchd plist template is rendered in tests and reserved for Phase 4 integration. |
+| Relationships | Profiles use `require`, `before`, `notify`, `subscribe`, `->` and `~>`. Role containment and named `fleet::anchor` boundaries order the Linux profiles. |
+| Collection | A file collector disables filebucket backups for files tagged `fleet_managed_config`. |
+| Language constructs | The time-sync profile checks OS family and the base profile checks the service manager. Account resources use `each`, time server lines use `map`, and classification uses `lookup()`. |
+
+Facts are reported by the agent and can be changed by someone controlling it. The service-manager fact is diagnostic and helps guard service resources. It grants no role. The CA-signed `pp_role` extension is used for classification after an administrator approves the CSR. The Hiera inventory fallback is controlled by repository administrators. Protect the CA and review role assignments.
+
+Exported resources are deferred because the lab has no PuppetDB. The collector here acts on resources in the current catalog.
+
+### Phase 3 verification
+
+With the lab started and certificates signed as described above, run
+
+```bash
+docker compose exec -T puppet bash -c 'find /etc/puppetlabs/code/environments/production/{manifests,site-modules} -name "*.pp" -print0 | xargs -0 puppet parser validate'
+docker compose exec -T puppet bash -c 'for f in /etc/puppetlabs/code/environments/production/site-modules/fleet/templates/*.epp; do puppet epp validate "$f" || exit 1; done'
+ruby -c site-modules/fleet/lib/facter/fleet_service_manager.rb
+ruby tests/fact_test.rb
+bash scripts/verify-language.sh
+bash scripts/verify-lab.sh
+```
+
+Expect `Syntax OK`, two passing Ruby tests, `Fleet language assertions passed`, expected failures for invalid names, modes and the cycle, and successful fixed ordering and notification checks. The lab script requires zero changes on each agent's second run. It also checks the managed service-manager value is `unavailable` in these containers.
+
+The cycle fixture declares two files that each require the other. The fixed fixture removes the reverse edge so the first file precedes the second. Both are run with `--noop` by the verification script. Never apply the failure fixtures to a production node.
+
+Capture the language check output and the second agent runs for portfolio evidence. The cached Debian catalog was also checked for `backup: false` on the generated nginx file. The launchd template and Darwin fact branch were tested with synthetic inputs only. No macOS agent or launchd service was run.
 
 ### Lab safety and limits
 
