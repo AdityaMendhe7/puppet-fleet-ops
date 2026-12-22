@@ -1,26 +1,37 @@
+name: puppet-fleet-ops-phase2
 services:
   puppet:
+    image: puppet-fleet-ops-puppet:latest
     build: ./lab/server
     hostname: puppet
     command: ["bash", "/lab/start.sh"]
     ports:
       - "127.0.0.1:8140:8140"
     volumes:
+      - ./.lab-secrets:/lab/eyaml:ro
       - ./lab/server/start.sh:/lab/start.sh:ro
       - ./lab/server/puppet.conf:/etc/puppetlabs/puppet/puppet.conf:ro
-      - .:/etc/puppetlabs/code/environments/production:ro
+      - ./environment.conf:/etc/puppetlabs/code/environments/production/environment.conf:ro
+      - ./hiera.yaml:/etc/puppetlabs/code/environments/production/hiera.yaml:ro
+      - ./manifests:/etc/puppetlabs/code/environments/production/manifests:ro
+      - ./data:/etc/puppetlabs/code/environments/production/data:ro
+      - ./site-modules:/etc/puppetlabs/code/environments/production/site-modules:ro
       - puppet-ca:/etc/puppetlabs/puppetserver/ca
       - puppet-ssl:/etc/puppetlabs/puppet/ssl
   agent-debian:
+    image: puppet-fleet-ops-agent-debian:latest
     build: ./lab/debian
-    hostname: agent-debian
     volumes:
+      - ./lab/debian/csr_attributes.yaml:/etc/puppetlabs/puppet/csr_attributes.yaml:ro
       - debian-ssl:/etc/puppetlabs/puppet/ssl
+    hostname: agent-debian
   agent-rocky:
+    image: puppet-fleet-ops-agent-rocky:latest
     build: ./lab/rocky
-    hostname: agent-rocky
     volumes:
+      - ./lab/rocky/csr_attributes.yaml:/etc/puppetlabs/puppet/csr_attributes.yaml:ro
       - rocky-ssl:/etc/puppetlabs/puppet/ssl
+    hostname: agent-rocky
 volumes:
   puppet-ca:
   puppet-ssl:

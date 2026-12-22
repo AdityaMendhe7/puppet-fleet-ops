@@ -11,3 +11,5 @@
 *.jks
 /r10k.yaml
 .env
+/.lab-secrets/
+/data/secrets.eyaml

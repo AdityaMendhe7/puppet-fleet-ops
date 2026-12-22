@@ -19,13 +19,23 @@ for agent in agent-debian agent-rocky; do
     fi
   done
   case "$agent" in
-    agent-debian) expected="Managed by puppet-fleet-ops on agent-debian" ;;
-    agent-rocky) expected="Managed by puppet-fleet-ops on RedHat family" ;;
+    agent-debian) expected="Managed by puppet-fleet-ops on agent-debian"; retention=5 ;;
+    agent-rocky) expected="Managed by puppet-fleet-ops on agent-rocky"; retention=14 ;;
   esac
   actual="$(docker compose exec -T "$agent" cat /etc/puppet-fleet-ops.txt)"
   if [[ "$actual" != "$expected" ]]; then
     echo "Unexpected managed file content on $agent" >&2
     exit 1
   fi
+  docker compose exec -T "$agent" grep -q "rotate $retention" /etc/logrotate.d/fleet
   echo "$actual"
 done
+
+docker compose exec -T agent-debian test -f /etc/nginx/conf.d/fleet.conf
+docker compose exec -T agent-rocky test ! -f /etc/nginx/conf.d/fleet.conf
+echo "Role-specific nginx configuration verified"
+docker compose exec -T agent-debian grep -q 'server_name web.fleet.example' /etc/nginx/conf.d/fleet.conf
+echo "Node and role Hiera values verified"
+docker compose exec -T agent-debian getent passwd fleet_demo
+docker compose exec -T agent-debian grep -q 'fleet_demo ALL=(root) /usr/bin/true' /etc/sudoers.d/fleet-fleet_demo
+echo "Managed lab account and sudo rule verified"
